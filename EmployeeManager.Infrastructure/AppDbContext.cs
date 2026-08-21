@@ -14,6 +14,7 @@ public class AppDbContext:DbContext
     //DbSet
     public DbSet<Employee> Employees { get; set; }
     public DbSet<Department> Departments { get; set; }
+    public DbSet<EmployeeDepartmentAssignment> EmployeeDepartmentAssignments { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -28,6 +29,12 @@ public class AppDbContext:DbContext
                 .WithOne(e => e.Department)
                 .HasForeignKey(e => e.DepartmentId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Restricting deletion because it is good to keep assignment history preserved
+            entity.HasMany(d => d.EmployeeDepartmentAssignments)
+                .WithOne(e => e.Department)
+                .HasForeignKey(e => e.DepartmentId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Employee>(entity =>
@@ -36,6 +43,21 @@ public class AppDbContext:DbContext
             entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
             entity.Property(e => e.Email).IsRequired().HasMaxLength(100);
             entity.Property(e => e.DepartmentId);
+
+            // Restricting deletion because it is good to keep assignment history preserved
+            entity.HasMany(e => e.EmployeeDepartmentAssignments)
+                .WithOne(e => e.Employee)
+                .HasForeignKey(e => e.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<EmployeeDepartmentAssignment>(entity =>
+        {
+            entity.HasKey(e => e.AssignmentId);
+            entity.Property(e => e.EmployeeId).IsRequired();
+            entity.Property(e => e.DepartmentId);
+            entity.Property(e => e.AssignmentDate);
+            entity.Property(e => e.Status).IsRequired();
         });
 
         //Seed the database with mock data. HasData writes these rows into the
