@@ -10,4 +10,7 @@ public class Employee
     public int DepartmentId { get; set; }
 
     public Department Department { get; set; } = null!;
+
+    public ICollection<EmployeeDepartmentAssignment> EmployeeDepartmentAssignments { get; set; } = new List<EmployeeDepartmentAssignment>();
+
 }
