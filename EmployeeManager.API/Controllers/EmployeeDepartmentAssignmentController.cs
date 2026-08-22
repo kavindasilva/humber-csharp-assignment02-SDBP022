@@ -1,4 +1,5 @@
 ﻿using Azure;
+using Azure.Core;
 using EmployeeManager.Application.Dtos;
 using EmployeeManager.Application.Repositories;
 using EmployeeManager.Core.Models;
@@ -91,26 +92,12 @@ namespace EmployeeManager.API.Controllers
 
             if (!IsAssignmentDateWithinThreshold(request.AssignmentDate!.Value))
             {
-                ModelState.AddModelError(
-                    nameof(request.AssignmentDate),
-                    $"AssignmentDate must not be more than 31 days in the future.");
-
-                return BadRequest(new ValidationProblemDetails(ModelState)
-                {
-                    Status = StatusCodes.Status400BadRequest
-                });
+                return CreateBadAssignmentDateBody(nameof(request.AssignmentDate));
             }
 
             if (await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(request.EmployeeId, cancellationToken))
             {
-                ModelState.AddModelError(
-                    nameof(request.EmployeeId),
-                    $"Employee already has Active temporary assignment with DepartmentId = {request.DepartmentId}.");
-
-                return BadRequest(new ValidationProblemDetails(ModelState)
-                {
-                    Status = StatusCodes.Status409Conflict
-                });
+                return CreateActiveAssignmentExistsBody(nameof(request.EmployeeId), request.DepartmentId);
             }
 
             var created = await _employeeDepartmentAssignmentRepository.CreateEmployeeDepartmentAssignment(
@@ -146,29 +133,14 @@ namespace EmployeeManager.API.Controllers
 
             // @TODO: check for assignment rules
 
-            // duplicate with POST
             if (!IsAssignmentDateWithinThreshold(request.AssignmentDate!.Value))
             {
-                ModelState.AddModelError(
-                    nameof(request.AssignmentDate),
-                    $"AssignmentDate must not be more than 31 days in the future.");
-
-                return BadRequest(new ValidationProblemDetails(ModelState)
-                {
-                    Status = StatusCodes.Status400BadRequest
-                });
+                return CreateBadAssignmentDateBody(nameof(request.AssignmentDate));
             }
 
             if (request.Status == AssignmentStatus.Active && await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(existing.EmployeeId, cancellationToken))
             {
-                ModelState.AddModelError(
-                    "Assignment id",
-                    $"Employee already has Active temporary assignment with DepartmentId = {existing.DepartmentId}.");
-
-                return BadRequest(new ValidationProblemDetails(ModelState)
-                {
-                    Status = StatusCodes.Status409Conflict
-                });
+                return CreateActiveAssignmentExistsBody("Assignment id", existing.DepartmentId);
             }
 
             var updated = await _employeeDepartmentAssignmentRepository.UpdateEmployeeDepartmentAssignmentRepository(
@@ -206,6 +178,30 @@ namespace EmployeeManager.API.Controllers
             int dateDiff = (int)(assignmentDate - DateTime.Today).TotalDays;
 
             return dateDiff <= THRESHOLD_DAYS;
+        }
+
+        private BadRequestObjectResult CreateBadAssignmentDateBody(string key)
+        {
+            ModelState.AddModelError(
+                    key,
+                    $"AssignmentDate must not be more than 31 days in the future.");
+
+            return BadRequest(new ValidationProblemDetails(ModelState)
+            {
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
+
+        private BadRequestObjectResult CreateActiveAssignmentExistsBody(string key, int departmentId)
+        {
+            ModelState.AddModelError(
+                    key,
+                    $"Employee already has Active temporary assignment with DepartmentId = {departmentId}.");
+
+            return BadRequest(new ValidationProblemDetails(ModelState)
+            {
+                Status = StatusCodes.Status409Conflict
+            });
         }
 
         private static EmployeeDepartmentAssignmentDto ToResponse(EmployeeDepartmentAssignment employeeDepartmentAssignment) =>
