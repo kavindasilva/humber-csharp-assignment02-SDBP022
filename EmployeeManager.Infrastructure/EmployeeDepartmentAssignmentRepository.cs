@@ -47,7 +47,19 @@ namespace EmployeeManager.Infrastructure
 
         public async Task<EmployeeDepartmentAssignment?> UpdateEmployeeDepartmentAssignmentRepository(int id, EmployeeDepartmentAssignment employeeDepartmentAssignment, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            var existing = await _context.EmployeeDepartmentAssignments
+            .FirstOrDefaultAsync(e => e.AssignmentId == id, cancellationToken);
+
+            if (existing is null) return null;
+
+            existing.EmployeeId = employeeDepartmentAssignment.EmployeeId;
+            existing.DepartmentId = employeeDepartmentAssignment.DepartmentId;
+            existing.AssignmentDate = employeeDepartmentAssignment.AssignmentDate;
+            existing.Status = employeeDepartmentAssignment.Status;
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return existing;
         }
 
         public async Task<bool> IsDepartmentExists(int departmentId, CancellationToken cancellationToken = default)

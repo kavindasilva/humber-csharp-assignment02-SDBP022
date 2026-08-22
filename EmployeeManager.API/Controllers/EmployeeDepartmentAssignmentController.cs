@@ -3,6 +3,7 @@ using EmployeeManager.Application.Dtos;
 using EmployeeManager.Application.Repositories;
 using EmployeeManager.Core.Models;
 using EmployeeManager.Infrastructure;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 // @TODO: Make comments corrected
@@ -139,8 +140,8 @@ namespace EmployeeManager.API.Controllers
             [FromBody] UpdateEmployeeDepartmentAssignmentRequest request,
             CancellationToken cancellationToken)
         {
-            EmployeeDepartmentAssignment? employeeDepartmentAssignment = await _employeeDepartmentAssignmentRepository.GetEmployeeDepartmentAssignmentById(id, cancellationToken);
-            if (employeeDepartmentAssignment is null)
+            EmployeeDepartmentAssignment? existing = await _employeeDepartmentAssignmentRepository.GetEmployeeDepartmentAssignmentById(id, cancellationToken);
+            if (existing is null)
                 return NotFound();
 
             // @TODO: check for assignment rules
@@ -158,11 +159,11 @@ namespace EmployeeManager.API.Controllers
                 });
             }
 
-            if (await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(employeeDepartmentAssignment.EmployeeId, cancellationToken))
+            if (request.Status == AssignmentStatus.Active && await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(existing.EmployeeId, cancellationToken))
             {
                 ModelState.AddModelError(
                     "Assignment id",
-                    $"Employee already has Active temporary assignment with DepartmentId = {employeeDepartmentAssignment.DepartmentId}.");
+                    $"Employee already has Active temporary assignment with DepartmentId = {existing.DepartmentId}.");
 
                 return BadRequest(new ValidationProblemDetails(ModelState)
                 {
@@ -170,9 +171,23 @@ namespace EmployeeManager.API.Controllers
                 });
             }
 
+            var updated = await _employeeDepartmentAssignmentRepository.UpdateEmployeeDepartmentAssignmentRepository(
+                id,
+                new EmployeeDepartmentAssignment
+                {
+                    EmployeeId = existing.EmployeeId,
+                    DepartmentId = existing.DepartmentId,
+                    AssignmentDate = request.AssignmentDate!.Value,
+                    Status = request.Status!.Value,
+                },
+                cancellationToken);
+
+            //Still possible if the row was deleted between the two calls above.
+            if (updated is null) return NotFound();
+
             _logger.LogInformation("Updated Employee Department Assignment with id {id}", id);
 
-            return Ok();
+            return Ok(ToResponse(updated));
         }
 
         [HttpDelete]
