@@ -83,7 +83,7 @@ namespace EmployeeManager.API.Controllers
                     EmployeeId = request.EmployeeId,
                     DepartmentId = request.DepartmentId,
                     AssignmentDate = request.AssignmentDate!.Value,
-                    Status = request.Status!.Value,
+                    Status = AssignmentStatus.Scheduled,
                 },
                 cancellationToken);
 

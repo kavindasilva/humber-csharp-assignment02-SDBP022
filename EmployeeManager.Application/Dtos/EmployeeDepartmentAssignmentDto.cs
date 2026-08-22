@@ -19,6 +19,9 @@ namespace EmployeeManager.Application.Dtos
         [DataType(DataType.Date)]
         public DateTime? AssignmentDate { get; set; }
 
+        //[Required]
+        //[EnumDataType(typeof(AssignmentStatus), ErrorMessage = "Invalid Assignment Status.")]
+        //public AssignmentStatus? Status { get; set; }
         [Required]
         [EnumDataType(typeof(AssignmentStatus), ErrorMessage = "Invalid Assignment Status.")]
         public AssignmentStatus? Status { get; set; }
