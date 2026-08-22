@@ -1,12 +1,8 @@
-﻿using Azure;
-using Azure.Core;
-using EmployeeManager.Application.Dtos;
+﻿using EmployeeManager.Application.Dtos;
 using EmployeeManager.Application.Repositories;
 using EmployeeManager.Core.Models;
 using EmployeeManager.Infrastructure;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 // @TODO: Make comments corrected
 namespace EmployeeManager.API.Controllers
@@ -67,17 +63,6 @@ namespace EmployeeManager.API.Controllers
                     Status = StatusCodes.Status400BadRequest
                 });
             }
-            if (request.DepartmentId == employee.DepartmentId)
-            {
-                ModelState.AddModelError(
-                    nameof(request.DepartmentId),
-                    $"Employee canot be assigned temporary to their own permanent department, DepartmentId = {request.DepartmentId}.");
-
-                return BadRequest(new ValidationProblemDetails(ModelState)
-                {
-                    Status = StatusCodes.Status400BadRequest
-                });
-            }
 
             if (!await _employeeDepartmentAssignmentRepository.IsDepartmentExists(request.DepartmentId, cancellationToken))
             {
@@ -96,9 +81,16 @@ namespace EmployeeManager.API.Controllers
                 return CreateBadAssignmentDateBody(nameof(request.AssignmentDate));
             }
 
-            if (await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(request.EmployeeId, cancellationToken))
+            if (request.DepartmentId == employee.DepartmentId)
             {
-                return CreateActiveAssignmentExistsBody(nameof(request.EmployeeId), request.DepartmentId);
+                ModelState.AddModelError(
+                    nameof(request.DepartmentId),
+                    $"Employee canot be assigned temporary to their own permanent department, DepartmentId = {request.DepartmentId}.");
+
+                return BadRequest(new ValidationProblemDetails(ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest
+                });
             }
 
             var created = await _employeeDepartmentAssignmentRepository.CreateEmployeeDepartmentAssignment(
@@ -132,7 +124,12 @@ namespace EmployeeManager.API.Controllers
             if (existing is null)
                 return NotFound();
 
-            if(!IsValidTransition(existing.Status, request.Status!.Value))
+            if (!IsAssignmentDateWithinThreshold(request.AssignmentDate!.Value))
+            {
+                return CreateBadAssignmentDateBody(nameof(request.AssignmentDate));
+            }
+
+            if (!IsValidTransition(existing.Status, request.Status!.Value))
             {
                 ModelState.AddModelError(
                     nameof(request.Status),
@@ -142,11 +139,6 @@ namespace EmployeeManager.API.Controllers
                 {
                     Status = StatusCodes.Status400BadRequest
                 });
-            }
-
-            if (!IsAssignmentDateWithinThreshold(request.AssignmentDate!.Value))
-            {
-                return CreateBadAssignmentDateBody(nameof(request.AssignmentDate));
             }
 
             if (request.Status == AssignmentStatus.Active && await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(existing.EmployeeId, cancellationToken))
@@ -180,6 +172,7 @@ namespace EmployeeManager.API.Controllers
         public async Task<ActionResult> DeleteEmployeeDepartmentAssignmentById(int id, CancellationToken cancellationToken)
         {
             _logger.LogInformation("Deleting Employee Department Assignment with id {id}", id);
+
             return NoContent();
         }
 
@@ -189,7 +182,7 @@ namespace EmployeeManager.API.Controllers
             {
                 return expectedStatus == AssignmentStatus.Active || expectedStatus == AssignmentStatus.Cancelled;
             }
-            
+
             if (currentStatus == AssignmentStatus.Active)
             {
                 return expectedStatus == AssignmentStatus.Completed || expectedStatus == AssignmentStatus.Cancelled;
