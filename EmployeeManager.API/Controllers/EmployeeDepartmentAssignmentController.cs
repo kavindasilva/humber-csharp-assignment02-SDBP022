@@ -100,8 +100,18 @@ namespace EmployeeManager.API.Controllers
                 });
             }
         
+            if(IsAssignmentDateWithinThreshold(request.AssignmentDate!.Value))
+            {
+                ModelState.AddModelError(
+                    nameof(request.AssignmentDate),
+                    $"AssignmentDate must not be more than 31 days in the future.");
 
-            // @TODO: add other validations
+                return BadRequest(new ValidationProblemDetails(ModelState)
+                {
+                    Status = StatusCodes.Status409Conflict
+                });
+            }
+
             var created = await _employeeDepartmentAssignmentRepository.CreateEmployeeDepartmentAssignment(
                 new EmployeeDepartmentAssignment
                 {
@@ -141,6 +151,14 @@ namespace EmployeeManager.API.Controllers
         {
             _logger.LogInformation("Deleting Employee Department Assignment with id {id}", id);
             return NoContent();
+        }
+
+        private bool IsAssignmentDateWithinThreshold(DateTime assignmentDate)
+        {
+            const int THRESHOLD_DAYS = 31;
+            int dateDiff = (int)(assignmentDate - DateTime.Today).TotalDays;
+
+            return dateDiff > THRESHOLD_DAYS;
         }
 
         private static EmployeeDepartmentAssignmentDto ToResponse(EmployeeDepartmentAssignment employeeDepartmentAssignment) =>
