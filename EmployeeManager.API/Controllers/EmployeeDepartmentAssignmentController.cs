@@ -6,6 +6,7 @@ using EmployeeManager.Core.Models;
 using EmployeeManager.Infrastructure;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 // @TODO: Make comments corrected
 namespace EmployeeManager.API.Controllers
@@ -131,7 +132,17 @@ namespace EmployeeManager.API.Controllers
             if (existing is null)
                 return NotFound();
 
-            // @TODO: check for assignment rules
+            if(!IsValidTransition(existing.Status, request.Status!.Value))
+            {
+                ModelState.AddModelError(
+                    nameof(request.Status),
+                    $"Cannot transition from {existing.Status} to {request.Status}.");
+
+                return BadRequest(new ValidationProblemDetails(ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest
+                });
+            }
 
             if (!IsAssignmentDateWithinThreshold(request.AssignmentDate!.Value))
             {
@@ -170,6 +181,21 @@ namespace EmployeeManager.API.Controllers
         {
             _logger.LogInformation("Deleting Employee Department Assignment with id {id}", id);
             return NoContent();
+        }
+
+        private bool IsValidTransition(AssignmentStatus currentStatus, AssignmentStatus expectedStatus)
+        {
+            if (currentStatus == AssignmentStatus.Scheduled)
+            {
+                return expectedStatus == AssignmentStatus.Active || expectedStatus == AssignmentStatus.Cancelled;
+            }
+            
+            if (currentStatus == AssignmentStatus.Active)
+            {
+                return expectedStatus == AssignmentStatus.Completed || expectedStatus == AssignmentStatus.Cancelled;
+            }
+
+            return false;
         }
 
         private bool IsAssignmentDateWithinThreshold(DateTime assignmentDate)
