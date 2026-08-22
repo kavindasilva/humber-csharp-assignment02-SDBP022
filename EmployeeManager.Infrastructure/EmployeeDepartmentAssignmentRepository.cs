@@ -60,8 +60,6 @@ namespace EmployeeManager.Infrastructure
 
             if (existing is null) return null;
 
-            existing.EmployeeId = employeeDepartmentAssignment.EmployeeId;
-            existing.DepartmentId = employeeDepartmentAssignment.DepartmentId;
             existing.AssignmentDate = employeeDepartmentAssignment.AssignmentDate;
             existing.Status = employeeDepartmentAssignment.Status;
 
