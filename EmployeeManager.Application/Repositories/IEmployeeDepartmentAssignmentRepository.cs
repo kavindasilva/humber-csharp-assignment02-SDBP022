@@ -13,7 +13,7 @@ namespace EmployeeManager.Application.Repositories
 
         Task<bool> IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(int employee, CancellationToken cancellationToken = default);
 
-        Task<bool> DeleteEmployeeDepartmentAssignmentRepository(int id, CancellationToken cancellationToken = default);
+        Task<bool> DeleteEmployeeDepartmentAssignmentIfExists(int id, CancellationToken cancellationToken = default);
 
         Task<bool> IsDepartmentExists(int departmentId, CancellationToken cancellationToken = default);
 

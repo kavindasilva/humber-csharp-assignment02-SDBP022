@@ -173,6 +173,9 @@ namespace EmployeeManager.API.Controllers
         {
             _logger.LogInformation("Deleting Employee Department Assignment with id {id}", id);
 
+            var isDeleted = await _employeeDepartmentAssignmentRepository.DeleteEmployeeDepartmentAssignmentIfExists(id, cancellationToken);
+
+            if (!isDeleted) return NotFound();
             return NoContent();
         }
 

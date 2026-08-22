@@ -31,9 +31,17 @@ namespace EmployeeManager.Infrastructure
                 .AnyAsync(e => e.EmployeeId == employeeId && e.Status == AssignmentStatus.Active, cancellationToken);
         }
 
-        public async Task<bool> DeleteEmployeeDepartmentAssignmentRepository(int id, CancellationToken cancellationToken)
+        public async Task<bool> DeleteEmployeeDepartmentAssignmentIfExists(int id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            var requestedEmployeeAssignment = await _context.EmployeeDepartmentAssignments
+                .FirstOrDefaultAsync(e => e.AssignmentId == id, cancellationToken);
+
+            if (requestedEmployeeAssignment is null) return false;
+
+            _context.EmployeeDepartmentAssignments.Remove(requestedEmployeeAssignment);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return true;
         }
 
         public async Task<EmployeeDepartmentAssignment?> GetEmployeeDepartmentAssignmentById(int id, CancellationToken cancellationToken)
