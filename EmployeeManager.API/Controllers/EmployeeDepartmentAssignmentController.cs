@@ -64,6 +64,17 @@ namespace EmployeeManager.API.Controllers
                     Status = StatusCodes.Status400BadRequest
                 });
             }
+            if (request.DepartmentId == employee.DepartmentId)
+            {
+                ModelState.AddModelError(
+                    nameof(request.DepartmentId),
+                    $"Employee canot be assigned temporary to their own permanent department, DepartmentId = {request.DepartmentId}.");
+
+                return BadRequest(new ValidationProblemDetails(ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest
+                });
+            }
 
             if (!await _employeeDepartmentAssignmentRepository.IsDepartmentExists(request.DepartmentId, cancellationToken))
             {
@@ -77,17 +88,18 @@ namespace EmployeeManager.API.Controllers
                 });
             }
 
-            if(request.DepartmentId == employee.DepartmentId)
+            if(await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(request.EmployeeId, cancellationToken))
             {
                 ModelState.AddModelError(
-                    nameof(request.DepartmentId),
-                    $"Employee canot be assigned temporary to their own permanent department, DepartmentId = {request.DepartmentId}.");
+                    nameof(request.EmployeeId),
+                    $"Employee already has Active temporary assignment with DepartmentId = {request.DepartmentId}.");
 
                 return BadRequest(new ValidationProblemDetails(ModelState)
                 {
-                    Status = StatusCodes.Status400BadRequest
+                    Status = StatusCodes.Status409Conflict
                 });
             }
+        
 
             // @TODO: add other validations
             var created = await _employeeDepartmentAssignmentRepository.CreateEmployeeDepartmentAssignment(

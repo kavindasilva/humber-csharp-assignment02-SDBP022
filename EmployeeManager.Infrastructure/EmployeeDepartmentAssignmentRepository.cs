@@ -24,6 +24,13 @@ namespace EmployeeManager.Infrastructure
             return employeeDepartmentAssignment;
         }
 
+        public async Task<bool> IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(int employeeId, CancellationToken cancellationToken = default)
+        {
+            return await _context.EmployeeDepartmentAssignments
+                .AsNoTracking()
+                .AnyAsync(e => e.EmployeeId == employeeId && e.Status == AssignmentStatus.Active, cancellationToken);
+        }
+
         public async Task<bool> DeleteEmployeeDepartmentAssignmentRepository(int id, CancellationToken cancellationToken)
         {
             throw new NotImplementedException();
@@ -32,8 +39,8 @@ namespace EmployeeManager.Infrastructure
         public async Task<EmployeeDepartmentAssignment?> GetEmployeeDepartmentAssignmentById(int id, CancellationToken cancellationToken)
         {
             var assignment = await _context.EmployeeDepartmentAssignments
-            .AsNoTracking()
-            .FirstOrDefaultAsync(e => e.AssignmentId == id, cancellationToken);
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.AssignmentId == id, cancellationToken);
 
             return assignment;
         }
