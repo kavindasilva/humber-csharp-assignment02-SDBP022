@@ -1,8 +1,5 @@
 ﻿using EmployeeManager.Core.Models;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Text;
 
 namespace EmployeeManager.Application.Dtos
 {
@@ -19,11 +16,11 @@ namespace EmployeeManager.Application.Dtos
         public int DepartmentId { get; set; }
 
         [Required]
-        [Timestamp]
-        public DateTime AssignmentDate { get; set; }
+        [DataType(DataType.Date)]
+        public DateTime? AssignmentDate { get; set; }
 
         [Required]
-        [Range(0, 4, ErrorMessage = "Invalid Assignment Status.")]
-        public AssignmentStatus Status { get; set; }
+        [EnumDataType(typeof(AssignmentStatus), ErrorMessage = "Invalid Assignment Status.")]
+        public AssignmentStatus? Status { get; set; }
     }
 }

@@ -16,7 +16,12 @@ namespace EmployeeManager.Infrastructure
 
         public async Task<EmployeeDepartmentAssignment> CreateEmployeeDepartmentAssignment(EmployeeDepartmentAssignment employeeDepartmentAssignment, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            _context.EmployeeDepartmentAssignments.Add(employeeDepartmentAssignment);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            // SaveChangesAsync populates the identity value on the tracked instance,
+            // so employee.Id is now the database-generated key.
+            return employeeDepartmentAssignment;
         }
 
         public async Task<bool> DeleteEmployeeDepartmentAssignmentRepository(int id, CancellationToken cancellationToken)

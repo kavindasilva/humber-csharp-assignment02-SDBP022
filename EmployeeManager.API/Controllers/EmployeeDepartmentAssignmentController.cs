@@ -52,7 +52,7 @@ namespace EmployeeManager.API.Controllers
             [FromBody] CreateEmployeeDepartmentAssignmentRequest request,
             CancellationToken cancellationToken)
         {
-            if (!await _employeeDepartmentAssignmentRepository.IsEmployeeExists(request.DepartmentId, cancellationToken))
+            if (!await _employeeDepartmentAssignmentRepository.IsEmployeeExists(request.EmployeeId, cancellationToken))
             {
                 ModelState.AddModelError(
                     nameof(request.DepartmentId),
@@ -82,15 +82,16 @@ namespace EmployeeManager.API.Controllers
                 {
                     EmployeeId = request.EmployeeId,
                     DepartmentId = request.DepartmentId,
-                    AssignmentDate = request.AssignmentDate,
-                    Status = request.Status,
+                    AssignmentDate = request.AssignmentDate!.Value,
+                    Status = request.Status!.Value,
                 },
                 cancellationToken);
 
-            _logger.LogInformation("Created employee with id {id}", created.AssignmentId);
+            _logger.LogInformation("Created Employee Department Assignment with id {id}", created.AssignmentId);
 
             //201 Created, with a Location header pointing at the new resource.
-            return CreatedAtAction(nameof(CreateEmployeeDepartmentAssignment), new { id = created.AssignmentId }, ToResponse(created));
+            //return CreatedAtAction("", "");
+            return CreatedAtAction(nameof(GetEmployeeDepartmentAssignmentsId), new { id = created.AssignmentId }, ToResponse(created));
         }
 
         [HttpPut]
