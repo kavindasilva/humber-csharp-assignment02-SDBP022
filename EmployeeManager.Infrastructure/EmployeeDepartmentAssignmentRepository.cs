@@ -50,11 +50,11 @@ namespace EmployeeManager.Infrastructure
                 .AnyAsync(d => d.Id == departmentId, cancellationToken);
         }
 
-        public async Task<bool> IsEmployeeExists(int employeeId, CancellationToken cancellationToken = default)
+        public async Task<Employee?> GetEmployeeById(int employeeId, CancellationToken cancellationToken = default)
         {
             return await _context.Employees
                 .AsNoTracking()
-                .AnyAsync(e => e.Id == employeeId, cancellationToken);
+                .FirstOrDefaultAsync(e => e.Id == employeeId, cancellationToken);
         }
 
     }

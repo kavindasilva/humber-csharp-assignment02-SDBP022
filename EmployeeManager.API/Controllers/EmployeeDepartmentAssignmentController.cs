@@ -52,10 +52,11 @@ namespace EmployeeManager.API.Controllers
             [FromBody] CreateEmployeeDepartmentAssignmentRequest request,
             CancellationToken cancellationToken)
         {
-            if (!await _employeeDepartmentAssignmentRepository.IsEmployeeExists(request.EmployeeId, cancellationToken))
+            Employee? employee = await _employeeDepartmentAssignmentRepository.GetEmployeeById(request.EmployeeId, cancellationToken);
+            if (employee is null)
             {
                 ModelState.AddModelError(
-                    nameof(request.DepartmentId),
+                    nameof(request.EmployeeId),
                     $"Employee {request.EmployeeId} does not exist.");
 
                 return BadRequest(new ValidationProblemDetails(ModelState)
@@ -69,6 +70,18 @@ namespace EmployeeManager.API.Controllers
                 ModelState.AddModelError(
                     nameof(request.DepartmentId),
                     $"Department {request.DepartmentId} does not exist.");
+
+                return BadRequest(new ValidationProblemDetails(ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest
+                });
+            }
+
+            if(request.DepartmentId == employee.DepartmentId)
+            {
+                ModelState.AddModelError(
+                    nameof(request.DepartmentId),
+                    $"Employee canot be assigned temporary to their own permanent department, DepartmentId = {request.DepartmentId}.");
 
                 return BadRequest(new ValidationProblemDetails(ModelState)
                 {

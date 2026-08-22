@@ -15,6 +15,6 @@ namespace EmployeeManager.Application.Repositories
 
         Task<bool> IsDepartmentExists(int departmentId, CancellationToken cancellationToken = default);
 
-        Task<bool> IsEmployeeExists(int employeeId, CancellationToken cancellationToken = default);
+        Task<Employee?> GetEmployeeById(int employeeId, CancellationToken cancellationToken = default);
     }
 }
