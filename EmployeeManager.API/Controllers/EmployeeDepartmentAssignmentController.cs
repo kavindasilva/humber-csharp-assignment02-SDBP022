@@ -88,23 +88,23 @@ namespace EmployeeManager.API.Controllers
                 });
             }
 
-            if(await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(request.EmployeeId, cancellationToken))
-            {
-                ModelState.AddModelError(
-                    nameof(request.EmployeeId),
-                    $"Employee already has Active temporary assignment with DepartmentId = {request.DepartmentId}.");
-
-                return BadRequest(new ValidationProblemDetails(ModelState)
-                {
-                    Status = StatusCodes.Status409Conflict
-                });
-            }
-        
-            if(IsAssignmentDateWithinThreshold(request.AssignmentDate!.Value))
+            if (!IsAssignmentDateWithinThreshold(request.AssignmentDate!.Value))
             {
                 ModelState.AddModelError(
                     nameof(request.AssignmentDate),
                     $"AssignmentDate must not be more than 31 days in the future.");
+
+                return BadRequest(new ValidationProblemDetails(ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest
+                });
+            }
+
+            if (await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(request.EmployeeId, cancellationToken))
+            {
+                ModelState.AddModelError(
+                    nameof(request.EmployeeId),
+                    $"Employee already has Active temporary assignment with DepartmentId = {request.DepartmentId}.");
 
                 return BadRequest(new ValidationProblemDetails(ModelState)
                 {
@@ -133,11 +133,43 @@ namespace EmployeeManager.API.Controllers
         [ProducesResponseType(typeof(EmployeeDepartmentAssignment), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<ActionResult> UpdateEmployeeDepartmentAssignment(
             int id,
-            [FromBody] UpdateEmployeeRequest request,
+            [FromBody] UpdateEmployeeDepartmentAssignmentRequest request,
             CancellationToken cancellationToken)
         {
+            EmployeeDepartmentAssignment? employeeDepartmentAssignment = await _employeeDepartmentAssignmentRepository.GetEmployeeDepartmentAssignmentById(id, cancellationToken);
+            if (employeeDepartmentAssignment is null)
+                return NotFound();
+
+            // @TODO: check for assignment rules
+
+            // duplicate with POST
+            if (!IsAssignmentDateWithinThreshold(request.AssignmentDate!.Value))
+            {
+                ModelState.AddModelError(
+                    nameof(request.AssignmentDate),
+                    $"AssignmentDate must not be more than 31 days in the future.");
+
+                return BadRequest(new ValidationProblemDetails(ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest
+                });
+            }
+
+            if (await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(employeeDepartmentAssignment.EmployeeId, cancellationToken))
+            {
+                ModelState.AddModelError(
+                    "Assignment id",
+                    $"Employee already has Active temporary assignment with DepartmentId = {employeeDepartmentAssignment.DepartmentId}.");
+
+                return BadRequest(new ValidationProblemDetails(ModelState)
+                {
+                    Status = StatusCodes.Status409Conflict
+                });
+            }
+
             _logger.LogInformation("Updated Employee Department Assignment with id {id}", id);
 
             return Ok();
@@ -158,7 +190,7 @@ namespace EmployeeManager.API.Controllers
             const int THRESHOLD_DAYS = 31;
             int dateDiff = (int)(assignmentDate - DateTime.Today).TotalDays;
 
-            return dateDiff > THRESHOLD_DAYS;
+            return dateDiff <= THRESHOLD_DAYS;
         }
 
         private static EmployeeDepartmentAssignmentDto ToResponse(EmployeeDepartmentAssignment employeeDepartmentAssignment) =>
