@@ -7,10 +7,14 @@ namespace EmployeeManager.Application.Repositories
     {
         Task<EmployeeDepartmentAssignment?> GetEmployeeDepartmentAssignmentById(int id, CancellationToken cancellationToken = default);
 
-        Task<Employee> CreateEmployeeDepartmentAssignment(EmployeeDepartmentAssignment employeeDepartmentAssignment, CancellationToken cancellationToken = default);
+        Task<EmployeeDepartmentAssignment> CreateEmployeeDepartmentAssignment(EmployeeDepartmentAssignment employeeDepartmentAssignment, CancellationToken cancellationToken = default);
 
         Task<EmployeeDepartmentAssignment?> UpdateEmployeeDepartmentAssignmentRepository(int id, EmployeeDepartmentAssignment employeeDepartmentAssignment, CancellationToken cancellationToken = default);
 
         Task<bool> DeleteEmployeeDepartmentAssignmentRepository(int id, CancellationToken cancellationToken = default);
+
+        Task<bool> IsDepartmentExists(int departmentId, CancellationToken cancellationToken = default);
+
+        Task<bool> IsEmployeeExists(int employeeId, CancellationToken cancellationToken = default);
     }
 }

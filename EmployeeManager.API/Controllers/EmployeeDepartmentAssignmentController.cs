@@ -22,11 +22,11 @@ namespace EmployeeManager.API.Controllers
         }
 
         [HttpGet]
-        [ProducesResponseType(typeof(IEnumerable<EmployeeDepartmentAssignment>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult> GetEmployeeDepartmentAssignments(CancellationToken cancellationToken)
         {
             _logger.LogInformation("Unsupported call for Employee Department Assignment");
-            return Ok();
+            return BadRequest();
         }
 
         [HttpGet]
@@ -42,6 +42,55 @@ namespace EmployeeManager.API.Controllers
             if (employeeDepartmentAssignment is null) return NotFound();
 
             return Ok();
+        }
+
+        [HttpPost]
+        [ProducesResponseType(typeof(EmployeeDepartmentAssignment), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        public async Task<ActionResult> CreateEmployeeDepartmentAssignment(
+            [FromBody] CreateEmployeeDepartmentAssignmentRequest request,
+            CancellationToken cancellationToken)
+        {
+            if (!await _employeeDepartmentAssignmentRepository.IsEmployeeExists(request.DepartmentId, cancellationToken))
+            {
+                ModelState.AddModelError(
+                    nameof(request.DepartmentId),
+                    $"Employee {request.EmployeeId} does not exist.");
+
+                return BadRequest(new ValidationProblemDetails(ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest
+                });
+            }
+
+            if (!await _employeeDepartmentAssignmentRepository.IsDepartmentExists(request.DepartmentId, cancellationToken))
+            {
+                ModelState.AddModelError(
+                    nameof(request.DepartmentId),
+                    $"Department {request.DepartmentId} does not exist.");
+
+                return BadRequest(new ValidationProblemDetails(ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest
+                });
+            }
+
+            // @TODO: add other validations
+            var created = await _employeeDepartmentAssignmentRepository.CreateEmployeeDepartmentAssignment(
+                new EmployeeDepartmentAssignment
+                {
+                    EmployeeId = request.EmployeeId,
+                    DepartmentId = request.DepartmentId,
+                    AssignmentDate = request.AssignmentDate,
+                    Status = request.Status,
+                },
+                cancellationToken);
+
+            _logger.LogInformation("Created employee with id {id}", created.AssignmentId);
+
+            //201 Created, with a Location header pointing at the new resource.
+            return CreatedAtAction(nameof(CreateEmployeeDepartmentAssignment), new { id = created.AssignmentId }, ToResponse(created));
         }
 
         [HttpPut]
