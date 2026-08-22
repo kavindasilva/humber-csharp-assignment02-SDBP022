@@ -41,7 +41,7 @@ namespace EmployeeManager.API.Controllers
 
             if (employeeDepartmentAssignment is null) return NotFound();
 
-            return Ok();
+            return Ok(ToResponse(employeeDepartmentAssignment));
         }
 
         [HttpPost]
@@ -90,7 +90,6 @@ namespace EmployeeManager.API.Controllers
             _logger.LogInformation("Created Employee Department Assignment with id {id}", created.AssignmentId);
 
             //201 Created, with a Location header pointing at the new resource.
-            //return CreatedAtAction("", "");
             return CreatedAtAction(nameof(GetEmployeeDepartmentAssignmentsId), new { id = created.AssignmentId }, ToResponse(created));
         }
 

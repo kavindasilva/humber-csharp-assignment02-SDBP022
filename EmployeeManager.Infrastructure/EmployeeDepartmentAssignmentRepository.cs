@@ -31,7 +31,11 @@ namespace EmployeeManager.Infrastructure
 
         public async Task<EmployeeDepartmentAssignment?> GetEmployeeDepartmentAssignmentById(int id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            var assignment = await _context.EmployeeDepartmentAssignments
+            .AsNoTracking()
+            .FirstOrDefaultAsync(e => e.AssignmentId == id, cancellationToken);
+
+            return assignment;
         }
 
         public async Task<EmployeeDepartmentAssignment?> UpdateEmployeeDepartmentAssignmentRepository(int id, EmployeeDepartmentAssignment employeeDepartmentAssignment, CancellationToken cancellationToken)
