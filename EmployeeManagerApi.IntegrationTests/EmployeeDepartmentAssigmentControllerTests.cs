@@ -71,19 +71,21 @@ public class EmployeeDepartmentAssigmentControllerTests
             Status = AssignmentStatus.Active
         };
 
-
+        //Act
         var responsePost = await _client.PostAsJsonAsync(ApiRoutes.Assignments.Base, requestPost);
         var reponseBody = await responsePost.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>(ApiTestFixture.JsonOptions);
         assignmentId = reponseBody!.AssignmentId;
 
         var responsePut = await _client.PutAsJsonAsync(ApiRoutes.Assignments.ById(assignmentId), requestPut);
-        responsePut.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
+        //Assert
+        responsePut.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
     [Fact]
     public async Task BR03_PostEmployeeDepartmentAssigment_WhenNewAssignmentCreated_ShouldHasAssignmentStatusScheduled()
     {
+        //Arrange
         var requestPost = new CreateEmployeeDepartmentAssignmentRequest
         {
             EmployeeId = 1,
@@ -91,20 +93,21 @@ public class EmployeeDepartmentAssigmentControllerTests
             AssignmentDate = DateTime.Now,
         };
 
+        //Act
         var responsePost1 = await _client.PostAsJsonAsync(ApiRoutes.Assignments.Base, requestPost);
-        responsePost1.StatusCode.Should().Be(HttpStatusCode.Created);
 
         var reponseBody = await responsePost1.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>(ApiTestFixture.JsonOptions);
         reponseBody!.AssignmentId.Should().BePositive();
+      
+        //Assert
+        responsePost1.StatusCode.Should().Be(HttpStatusCode.Created);
         reponseBody!.Status.Should().Be(AssignmentStatus.Scheduled);
     }
 
-    // change
     [Fact]
     public async Task BR04_PostEmployeeDepartmentAssigment_WhenNewAssignmentCreated_ShouldHasAssignmentStatusScheduled()
     {
         //Arrange
-        int assignmentId1, assignmentId2;
         var requestPost = new CreateEmployeeDepartmentAssignmentRequest
         {
             EmployeeId = 1,
@@ -112,29 +115,32 @@ public class EmployeeDepartmentAssigmentControllerTests
             AssignmentDate = DateTime.Now,
         };
 
+        //Act
         var responsePost1 = await _client.PostAsJsonAsync(ApiRoutes.Assignments.Base, requestPost);
-        //var responseBody =
-        //await responsePost1.Content.ReadAsStringAsync();
-        //Console.WriteLine(responseBody);
+        responsePost1.StatusCode.Should().Be(HttpStatusCode.Created);
 
-        var reposnseBody = await responsePost1.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>(ApiTestFixture.JsonOptions);
+        var reponseBody = await responsePost1.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>(ApiTestFixture.JsonOptions);
+
+        //Assert
+        reponseBody!.Status.Should().Be(AssignmentStatus.Scheduled);
+        reponseBody!.AssignmentId.Should().BePositive();
     }
 
     [Fact]
     public async Task BR05_PostEmployeeDepartmentAssigment_WhenEmployeeAssignedToOwnPermanentDepartment_ShouldThrow400BadRequest()
     {
         //Arrange
-        int assignmentId1, assignmentId2;
         var requestPost = new CreateEmployeeDepartmentAssignmentRequest
         {
             EmployeeId = 1,
-            DepartmentId = 7,
+            DepartmentId = 1,
             AssignmentDate = DateTime.Now,
         };
 
+        //Act
         var responsePost1 = await _client.PostAsJsonAsync(ApiRoutes.Assignments.Base, requestPost);
-        //responsePost1.StatusCode.Should().Be(HttpStatusCode.Created);
-        var z1 = await responsePost1.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>();
 
+        //Assert
+        responsePost1.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 }
