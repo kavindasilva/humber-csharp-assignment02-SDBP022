@@ -218,13 +218,13 @@ namespace EmployeeManager.API.Controllers
             });
         }
 
-        private BadRequestObjectResult CreateActiveAssignmentExistsBody(string key, int departmentId)
+        private ConflictObjectResult CreateActiveAssignmentExistsBody(string key, int departmentId)
         {
             ModelState.AddModelError(
                     key,
                     $"Employee already has Active temporary assignment with DepartmentId = {departmentId}.");
 
-            return BadRequest(new ValidationProblemDetails(ModelState)
+            return Conflict(new ValidationProblemDetails(ModelState)
             {
                 Status = StatusCodes.Status409Conflict
             });
