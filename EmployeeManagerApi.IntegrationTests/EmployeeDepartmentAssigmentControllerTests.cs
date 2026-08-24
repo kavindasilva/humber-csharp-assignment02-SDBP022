@@ -1,11 +1,9 @@
-﻿using Azure;
-using EmployeeManager.Application.Dtos;
+﻿using EmployeeManager.Application.Dtos;
 using EmployeeManager.Core.Models;
 using EmployeeManagerApi.IntegrationTests.Urls;
 using FluentAssertions;
 using System.Net;
 using System.Net.Http.Json;
-using static EmployeeManagerApi.IntegrationTests.Urls.ApiRoutes;
 
 namespace EmployeeManagerApi.IntegrationTests;
 
@@ -32,35 +30,32 @@ public class EmployeeDepartmentAssigmentControllerTests
         };
 
         var responsePost1 = await _client.PostAsJsonAsync(ApiRoutes.Assignments.Base, requestPost);
-        //responsePost1.StatusCode.Should().Be(HttpStatusCode.Created);
-        var z1 = await responsePost1.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>();
-        
-        assignmentId1 = z1!.AssignmentId;
+        responsePost1.StatusCode.Should().Be(HttpStatusCode.Created);
+        var reponseBody1 = await responsePost1.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>(ApiTestFixture.JsonOptions);
+        assignmentId1 = reponseBody1!.AssignmentId;
 
         var responsePost2 = await _client.PostAsJsonAsync(ApiRoutes.Assignments.Base, requestPost);
         responsePost2.StatusCode.Should().Be(HttpStatusCode.Created);
-        EmployeeDepartmentAssignmentDto? z2 = await responsePost1.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>();
-        assignmentId2 = z1!.AssignmentId;
+        var reponseBody2 = await responsePost2.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>(ApiTestFixture.JsonOptions);
+        assignmentId2 = reponseBody2!.AssignmentId;
 
+        //Act
         var requestPut = new UpdateEmployeeDepartmentAssignmentRequest
         {
             AssignmentDate = DateTime.Now,
             Status = AssignmentStatus.Active
         };
         var responsePut1 = await _client.PutAsJsonAsync(ApiRoutes.Assignments.ById(assignmentId1), requestPut);
-        responsePost1.StatusCode.Should().Be(HttpStatusCode.Created);
-
-        //Act
         var responsePut2 = await _client.PutAsJsonAsync(ApiRoutes.Assignments.ById(assignmentId2), requestPut);
 
+        var reponseBody6 = await responsePut2.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>(ApiTestFixture.JsonOptions);
+
         //Assert
-        responsePost2.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        responsePost1.StatusCode.Should().Be(HttpStatusCode.Created);
+        responsePost2.StatusCode.Should().Be(HttpStatusCode.Created);
 
-        //response.StatusCode.Should().Be(HttpStatusCode.OK);
-
-        //var employees = await response.Content.ReadFromJsonAsync<List<EmployeeResponse>>();
-        //employees.Should().NotBeNull();
-        //employees!.Should().NotBeEmpty();
+        responsePut1.StatusCode.Should().Be(HttpStatusCode.OK);
+        responsePut2.StatusCode.Should().Be(HttpStatusCode.Conflict);
     }
 
     [Fact]
