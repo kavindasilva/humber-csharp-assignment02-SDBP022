@@ -11,7 +11,7 @@ namespace EmployeeManager.Application.Repositories
 
         Task<EmployeeDepartmentAssignment?> UpdateEmployeeDepartmentAssignmentRepository(int id, EmployeeDepartmentAssignment employeeDepartmentAssignment, CancellationToken cancellationToken = default);
 
-        Task<bool> IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(int employee, CancellationToken cancellationToken = default);
+        Task<EmployeeDepartmentAssignment?> GetActiveEmployeeDepartmentAssignmentByEmployeeIdExists(int employee, CancellationToken cancellationToken = default);
 
         Task<bool> DeleteEmployeeDepartmentAssignmentIfExists(int id, CancellationToken cancellationToken = default);
 

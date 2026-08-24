@@ -24,11 +24,11 @@ namespace EmployeeManager.Infrastructure
             return employeeDepartmentAssignment;
         }
 
-        public async Task<bool> IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(int employeeId, CancellationToken cancellationToken = default)
+        public async Task<EmployeeDepartmentAssignment?> GetActiveEmployeeDepartmentAssignmentByEmployeeIdExists(int employeeId, CancellationToken cancellationToken = default)
         {
             return await _context.EmployeeDepartmentAssignments
                 .AsNoTracking()
-                .AnyAsync(e => e.EmployeeId == employeeId && e.Status == AssignmentStatus.Active, cancellationToken);
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId && e.Status == AssignmentStatus.Active, cancellationToken);
         }
 
         public async Task<bool> DeleteEmployeeDepartmentAssignmentIfExists(int id, CancellationToken cancellationToken)

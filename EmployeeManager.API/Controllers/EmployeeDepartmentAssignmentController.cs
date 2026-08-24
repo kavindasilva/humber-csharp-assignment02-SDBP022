@@ -141,7 +141,8 @@ namespace EmployeeManager.API.Controllers
                 });
             }
 
-            if (request.Status == AssignmentStatus.Active && await _employeeDepartmentAssignmentRepository.IsActiveEmployeeDepartmentAssignmentByEmployeeIdExists(existing.EmployeeId, cancellationToken))
+            EmployeeDepartmentAssignment? existingAssignment = await _employeeDepartmentAssignmentRepository.GetActiveEmployeeDepartmentAssignmentByEmployeeIdExists(existing.EmployeeId, cancellationToken);
+            if (existingAssignment is not null && request.Status == AssignmentStatus.Active && id != existingAssignment!.AssignmentId)
             {
                 return CreateActiveAssignmentExistsBody("Assignment id", existing.DepartmentId);
             }
@@ -181,12 +182,15 @@ namespace EmployeeManager.API.Controllers
 
         private bool IsValidTransition(AssignmentStatus currentStatus, AssignmentStatus expectedStatus)
         {
-            if (currentStatus == AssignmentStatus.Scheduled)
+            if (currentStatus == expectedStatus)
+            {
+                return true;
+            }
+            else if (currentStatus == AssignmentStatus.Scheduled)
             {
                 return expectedStatus == AssignmentStatus.Active || expectedStatus == AssignmentStatus.Cancelled;
             }
-
-            if (currentStatus == AssignmentStatus.Active)
+            else if (currentStatus == AssignmentStatus.Active)
             {
                 return expectedStatus == AssignmentStatus.Completed || expectedStatus == AssignmentStatus.Cancelled;
             }
