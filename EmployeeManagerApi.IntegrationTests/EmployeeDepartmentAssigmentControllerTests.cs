@@ -84,6 +84,25 @@ public class EmployeeDepartmentAssigmentControllerTests
     [Fact]
     public async Task BR03_PostEmployeeDepartmentAssigment_WhenNewAssignmentCreated_ShouldHasAssignmentStatusScheduled()
     {
+        var requestPost = new CreateEmployeeDepartmentAssignmentRequest
+        {
+            EmployeeId = 1,
+            DepartmentId = 7,
+            AssignmentDate = DateTime.Now,
+        };
+
+        var responsePost1 = await _client.PostAsJsonAsync(ApiRoutes.Assignments.Base, requestPost);
+        responsePost1.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var reponseBody = await responsePost1.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>(ApiTestFixture.JsonOptions);
+        reponseBody!.AssignmentId.Should().BePositive();
+        reponseBody!.Status.Should().Be(AssignmentStatus.Scheduled);
+    }
+
+    // change
+    [Fact]
+    public async Task BR04_PostEmployeeDepartmentAssigment_WhenNewAssignmentCreated_ShouldHasAssignmentStatusScheduled()
+    {
         //Arrange
         int assignmentId1, assignmentId2;
         var requestPost = new CreateEmployeeDepartmentAssignmentRequest
@@ -99,26 +118,6 @@ public class EmployeeDepartmentAssigmentControllerTests
         //Console.WriteLine(responseBody);
 
         var reposnseBody = await responsePost1.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>(ApiTestFixture.JsonOptions);
-
-    }
-
-    // change
-    [Fact]
-    public async Task BR04_PostEmployeeDepartmentAssigment_WhenNewAssignmentCreated_ShouldHasAssignmentStatusScheduled()
-    {
-        var requestPost = new CreateEmployeeDepartmentAssignmentRequest
-        {
-            EmployeeId = 1,
-            DepartmentId = 7,
-            AssignmentDate = DateTime.Now,
-        };
-
-        var responsePost1 = await _client.PostAsJsonAsync(ApiRoutes.Assignments.Base, requestPost);
-        responsePost1.StatusCode.Should().Be(HttpStatusCode.Created);
-
-        var reponseBody = await responsePost1.Content.ReadFromJsonAsync<EmployeeDepartmentAssignmentDto>(ApiTestFixture.JsonOptions);
-        reponseBody!.AssignmentId.Should().BePositive();
-        reponseBody!.Status.Should().Be(AssignmentStatus.Scheduled);
     }
 
     [Fact]
